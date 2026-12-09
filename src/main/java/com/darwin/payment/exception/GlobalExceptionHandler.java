@@ -1,5 +1,6 @@
 package com.darwin.payment.exception;
 
+import com.darwin.payment.exception.exceptions.PaymentAlreadyExistsException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -50,6 +51,22 @@ public class GlobalExceptionHandler {
                 .toList();
 
         problem.setProperty("errors", errors);
+
+        return problem;
+    }
+
+    @ExceptionHandler(PaymentAlreadyExistsException.class)
+    public ProblemDetail handlePaymentAlreadyExistsException(
+            PaymentAlreadyExistsException exception,
+            HttpServletRequest request) {
+
+        var problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                exception.getMessage()
+        );
+
+        problem.setTitle("Payment already exists");
+        problem.setInstance(URI.create(request.getRequestURI()));
 
         return problem;
     }
