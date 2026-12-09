@@ -2,6 +2,7 @@ package com.darwin.payment.models;
 
 import com.darwin.payment.models.enums.TransactionStatus;
 import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -46,4 +47,7 @@ public class Transaction {
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
     private TransactionStatus status;
+
+    @Embedded
+    private PaymentMethod paymentMethod;
 }
