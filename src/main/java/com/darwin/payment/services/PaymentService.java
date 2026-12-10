@@ -4,10 +4,13 @@ import com.darwin.payment.controllers.dtos.request.CreatePaymentRequestDTO;
 import com.darwin.payment.controllers.dtos.response.CreatePaymentResponseDTO;
 import com.darwin.payment.controllers.dtos.response.PaymentByIdResponseDTO;
 import com.darwin.payment.controllers.dtos.response.PaymentsResponseDTO;
+import com.darwin.payment.controllers.dtos.response.ReversalPaymentResponseDTO;
 import com.darwin.payment.controllers.dtos.response.mappers.CreatePaymentResponseMapper;
 import com.darwin.payment.controllers.dtos.response.mappers.PaymentByIdResponseMapper;
 import com.darwin.payment.controllers.dtos.response.mappers.PaymentsResponseMapper;
+import com.darwin.payment.controllers.dtos.response.mappers.ReversalPaymentResponseMapper;
 import com.darwin.payment.exception.exceptions.InvalidPaymentException;
+import com.darwin.payment.exception.exceptions.InvalidReversalException;
 import com.darwin.payment.exception.exceptions.PaymentAlreadyExistsException;
 import com.darwin.payment.exception.exceptions.PaymentNotFoundException;
 import com.darwin.payment.models.PaymentMethod;
@@ -107,14 +110,32 @@ public class PaymentService {
     }
 
     public PaymentByIdResponseDTO getPaymentById(String id) {
-        Optional<Transaction> transactionOptional = transactionRepository.findById(id);
-
-        if (transactionOptional.isEmpty()) {
-            throw new PaymentNotFoundException("Pagamento não encontrado");
-        }
-
-        Transaction transaction = transactionOptional.get();
+        Transaction transaction = transactionRepository.findById(id)
+                .orElseThrow(() -> new PaymentNotFoundException(
+                        "Pagamento não encontrado."
+                ));
 
         return PaymentByIdResponseMapper.toResponse(transaction);
+    }
+
+    public ReversalPaymentResponseDTO reversalPayment(String id) {
+        Transaction transaction = transactionRepository.findById(id)
+                .orElseThrow(() -> new PaymentNotFoundException(
+                        "Pagamento não encontrado."
+                ));
+
+        if (TransactionStatus.CANCELED == transaction.getStatus()) {
+            throw new InvalidReversalException("Pagamento já estornado.");
+        }
+
+        if (TransactionStatus.DENIED == transaction.getStatus()) {
+            throw new InvalidReversalException("Não é possível estornar um pagamento NEGADO.");
+        }
+
+        transaction.setStatus(TransactionStatus.CANCELED);
+
+        Transaction savedTransaction = transactionRepository.save(transaction);
+
+        return ReversalPaymentResponseMapper.toResponse(savedTransaction);
     }
 }

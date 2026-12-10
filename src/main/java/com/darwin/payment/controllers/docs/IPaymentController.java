@@ -4,6 +4,9 @@ import com.darwin.payment.controllers.dtos.request.CreatePaymentRequestDTO;
 import com.darwin.payment.controllers.dtos.response.CreatePaymentResponseDTO;
 import com.darwin.payment.controllers.dtos.response.PaymentByIdResponseDTO;
 import com.darwin.payment.controllers.dtos.response.PaymentsResponseDTO;
+import com.darwin.payment.controllers.dtos.response.ReversalPaymentResponseDTO;
+import com.darwin.payment.exception.exceptions.InvalidReversalException;
+import com.darwin.payment.exception.exceptions.PaymentNotFoundException;
 import com.darwin.payment.models.enums.TransactionStatus;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -167,5 +170,44 @@ public interface IPaymentController {
                     required = true
             )
             @PathVariable("id") String id
+    );
+
+    @Operation(
+            summary = "Estornar pagamento",
+            description = "Realiza o estorno de um pagamento previamente autorizado, alterando seu status para CANCELADO."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Pagamento estornado com sucesso",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ReversalPaymentResponseDTO.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Não foi possível realizar o estorno. O pagamento já foi cancelado ou possui um status que não permite o estorno.",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = InvalidReversalException.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Pagamento não encontrado",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = PaymentNotFoundException.class)
+                    )
+            )
+    })
+    ResponseEntity<ReversalPaymentResponseDTO> reversalPayment(
+            @Parameter(
+                    description = "Identificador único do pagamento",
+                    example = "123456",
+                    required = true
+            )
+            @PathVariable String id
     );
 }
