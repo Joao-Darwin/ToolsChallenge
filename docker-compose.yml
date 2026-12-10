@@ -1,0 +1,44 @@
+services:
+  payment-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: payment-service
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    environment:
+      DATABASE_USER: postgres
+      DATABASE_PASSWORD: postgres
+      DATABASE_NAME: payment-db
+      DATABASE_HOST: payment-service-postgres
+      DATABASE_PORT: 5432
+      PORT: 8080
+    depends_on:
+      - payment-service-postgres
+    networks:
+      - payment-network
+
+  payment-service-postgres:
+    image: postgres:17.2
+    ports:
+      - "5432:5432"
+    expose:
+      - 5432
+    volumes:
+      - payment-service-volume:/var/lib/postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: payment-db
+    networks:
+      - payment-network
+
+volumes:
+  payment-service-volume:
+    name: payment-service-volume
+
+networks:
+  payment-network:
+    external: false
+    name: payment-network
