@@ -1,6 +1,5 @@
 package com.darwin.payment.controllers.dtos.response.mappers;
 
-import com.darwin.payment.controllers.dtos.response.CreatePaymentResponseDTO;
 import com.darwin.payment.controllers.dtos.response.PaymentByIdResponseDTO;
 import com.darwin.payment.models.Transaction;
 

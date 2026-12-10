@@ -18,7 +18,7 @@ import java.util.Map;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
-    public ProblemDetail handleGenericException(HttpServletRequest request) {
+    public ProblemDetail handleGenericException(Exception exception, HttpServletRequest request) {
         var problem = ProblemDetail.forStatusAndDetail(
                 HttpStatus.INTERNAL_SERVER_ERROR,
                 "Internal server error on request."

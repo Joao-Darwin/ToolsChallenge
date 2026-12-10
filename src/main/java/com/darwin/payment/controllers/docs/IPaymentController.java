@@ -3,6 +3,8 @@ package com.darwin.payment.controllers.docs;
 import com.darwin.payment.controllers.dtos.request.CreatePaymentRequestDTO;
 import com.darwin.payment.controllers.dtos.response.CreatePaymentResponseDTO;
 import com.darwin.payment.controllers.dtos.response.PaymentByIdResponseDTO;
+import com.darwin.payment.controllers.dtos.response.PaymentsResponseDTO;
+import com.darwin.payment.models.enums.TransactionStatus;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -14,6 +16,9 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import java.util.List;
 
 @Tag(
         name = "Payments",
@@ -71,6 +76,51 @@ public interface IPaymentController {
                     )
             )
             CreatePaymentRequestDTO requestDTO
+    );
+
+    @Operation(
+            summary = "Get all payments",
+            description = """
+        Retrieves all payment transactions.
+
+        An optional status filter can be provided to retrieve
+        transactions with a specific status.
+
+        Available statuses:
+        - AUTHORIZED: Authorized payments.
+        - DENIED: Denied payments.
+        - CANCELED: Canceled payments.
+
+        If no status is provided, all transactions are returned.
+        """
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Payments successfully retrieved",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(
+                                    implementation = PaymentsResponseDTO.class
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Invalid status filter",
+                    content = @Content(
+                            mediaType = "application/json"
+                    )
+            )
+    })
+    ResponseEntity<List<PaymentsResponseDTO>> getAllPayments(
+            @Parameter(
+                    description = "Optional filter to retrieve payments by transaction status",
+                    example = "AUTHORIZED",
+                    schema = @Schema(implementation = TransactionStatus.class)
+            )
+            @RequestParam(required = false)
+            TransactionStatus status
     );
 
     @Operation(

@@ -3,8 +3,10 @@ package com.darwin.payment.services;
 import com.darwin.payment.controllers.dtos.request.CreatePaymentRequestDTO;
 import com.darwin.payment.controllers.dtos.response.CreatePaymentResponseDTO;
 import com.darwin.payment.controllers.dtos.response.PaymentByIdResponseDTO;
+import com.darwin.payment.controllers.dtos.response.PaymentsResponseDTO;
 import com.darwin.payment.controllers.dtos.response.mappers.CreatePaymentResponseMapper;
 import com.darwin.payment.controllers.dtos.response.mappers.PaymentByIdResponseMapper;
+import com.darwin.payment.controllers.dtos.response.mappers.PaymentsResponseMapper;
 import com.darwin.payment.exception.exceptions.InvalidPaymentException;
 import com.darwin.payment.exception.exceptions.PaymentAlreadyExistsException;
 import com.darwin.payment.exception.exceptions.PaymentNotFoundException;
@@ -92,6 +94,16 @@ public class PaymentService {
         transaction.setPaymentMethod(paymentMethod);
 
         return transaction;
+    }
+
+    public List<PaymentsResponseDTO> getAllPayments(TransactionStatus status) {
+        List<Transaction> transactions = status == null
+                ? transactionRepository.findAll()
+                : transactionRepository.findAllByStatus(status);
+
+        return transactions.stream()
+                .map(PaymentsResponseMapper::toResponse)
+                .toList();
     }
 
     public PaymentByIdResponseDTO getPaymentById(String id) {

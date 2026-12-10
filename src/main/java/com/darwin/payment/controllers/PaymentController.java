@@ -4,6 +4,8 @@ import com.darwin.payment.controllers.docs.IPaymentController;
 import com.darwin.payment.controllers.dtos.request.CreatePaymentRequestDTO;
 import com.darwin.payment.controllers.dtos.response.CreatePaymentResponseDTO;
 import com.darwin.payment.controllers.dtos.response.PaymentByIdResponseDTO;
+import com.darwin.payment.controllers.dtos.response.PaymentsResponseDTO;
+import com.darwin.payment.models.enums.TransactionStatus;
 import com.darwin.payment.services.PaymentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -14,7 +16,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/v1/payments")
@@ -31,6 +36,15 @@ public class PaymentController implements IPaymentController {
         CreatePaymentResponseDTO responseDTO = paymentService.createPayment(requestDTO);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
+    }
+
+    @Override
+    @GetMapping
+    public ResponseEntity<List<PaymentsResponseDTO>> getAllPayments(@RequestParam(required = false) TransactionStatus status) {
+
+        List<PaymentsResponseDTO> response = paymentService.getAllPayments(status);
+
+        return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     @Override
