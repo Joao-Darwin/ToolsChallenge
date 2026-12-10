@@ -2,9 +2,12 @@ package com.darwin.payment.services;
 
 import com.darwin.payment.controllers.dtos.request.CreatePaymentRequestDTO;
 import com.darwin.payment.controllers.dtos.response.CreatePaymentResponseDTO;
+import com.darwin.payment.controllers.dtos.response.PaymentByIdResponseDTO;
 import com.darwin.payment.controllers.dtos.response.mappers.CreatePaymentResponseMapper;
+import com.darwin.payment.controllers.dtos.response.mappers.PaymentByIdResponseMapper;
 import com.darwin.payment.exception.exceptions.InvalidPaymentException;
 import com.darwin.payment.exception.exceptions.PaymentAlreadyExistsException;
+import com.darwin.payment.exception.exceptions.PaymentNotFoundException;
 import com.darwin.payment.models.PaymentMethod;
 import com.darwin.payment.models.Transaction;
 import com.darwin.payment.models.enums.PaymentType;
@@ -18,6 +21,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -88,5 +92,17 @@ public class PaymentService {
         transaction.setPaymentMethod(paymentMethod);
 
         return transaction;
+    }
+
+    public PaymentByIdResponseDTO getPaymentById(String id) {
+        Optional<Transaction> transactionOptional = transactionRepository.findById(id);
+
+        if (transactionOptional.isEmpty()) {
+            throw new PaymentNotFoundException("Pagamento não encontrado");
+        }
+
+        Transaction transaction = transactionOptional.get();
+
+        return PaymentByIdResponseMapper.toResponse(transaction);
     }
 }
